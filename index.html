@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Космические пары: антонимы | Игра для 2 класса</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0b2e, #010018);
+            font-family: 'Comic Neue', 'Comic Sans MS', 'Comic Sans', 'Chalkboard SE', cursive, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        /* ЗВЕЗДНОЕ ПОЛЕ */
+        .star-field {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 999;
+            overflow: hidden;
+        }
+
+        .floating-star {
+            position: absolute;
+            animation: starFloat 3.5s linear forwards;
+            opacity: 0.95;
+            pointer-events: none;
+            font-weight: bold;
+            text-shadow: 0 0 2px gold;
+        }
+
+        @keyframes starFloat {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-15vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .game-container {
+            max-width: 1350px;
+            width: 100%;
+            background: rgba(10, 10, 40, 0.55);
+            backdrop-filter: blur(4px);
+            border-radius: 80px;
+            padding: 30px 25px 40px;
+            box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255,255,200,0.2);
+            border: 1px solid #ffd966aa;
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-start;
+            min-height: 85vh;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2rem;
+            margin: 0 0 5px;
+            color: #FFE68F;
+            text-shadow: 0 0 6px #ff9900, 2px 2px 0 #2c1a00;
+        }
+
+        .moto {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFE2A4;
+            background: #191c3a80;
+            border-radius: 50px;
+            padding: 6px 15px;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 15px;
+            backdrop-filter: blur(4px);
+        }
+
+        /* Контейнер для основного контента, который может скрываться */
+        .main-game-content {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .main-game-content.hide-content {
+            display: none;
+        }
+
+        .rocket-header {
+            display: flex;
+            justify-content: center;
+            margin: 5px 0 10px;
+        }
+        .rocket-area {
+            position: relative;
+            display: flex;
+            justify-content: center;
+        }
+        .rocket-wrapper {
+            transition: transform 0.85s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .rocket-wrapper.flyaway {
+            transform: translateY(-450px) translateX(250px) rotate(30deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+        .rocket-svg {
+            width: 190px;
+            height: 190px;
+            cursor: pointer;
+            filter: drop-shadow(0 8px 12px rgba(0,0,0,0.4));
+        }
+
+        .counter-pair {
+            background: #2c2f4ecc;
+            display: block;
+            margin: 5px auto 15px;
+            padding: 8px 24px;
+            border-radius: 48px;
+            color: #FFECAA;
+            font-weight: bold;
+            font-size: 1.3rem;
+            backdrop-filter: blur(4px);
+            text-align: center;
+            width: fit-content;
+        }
+
+        .aliens-field {
+            background: #030318aa;
+            border-radius: 70px;
+            padding: 20px 15px;
+            margin: 10px 0 15px;
+            border: 2px solid #ffd966aa;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        .aliens-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+            min-height: 240px;
+        }
+
+        .alien {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100px;
+            cursor: grab;
+            transition: transform 0.1s;
+            animation: wobble 2.2s infinite ease-in-out;
+            background: rgba(0,0,0,0.2);
+            border-radius: 50px;
+            padding: 5px 4px;
+        }
+        .alien:active { cursor: grabbing; transform: scale(0.96);}
+        @keyframes wobble {
+            0% { transform: translateY(0px) rotate(0deg);}
+            30% { transform: translateY(-3px) rotate(1deg);}
+            70% { transform: translateY(3px) rotate(-1deg);}
+            100% { transform: translateY(0px) rotate(0deg);}
+        }
+        .alien-svg {
+            width: 70px;
+            height: 70px;
+            filter: drop-shadow(0 4px 6px black);
+        }
+        .alien-word {
+            background: #1f2d4ecc;
+            color: #FFFCDF;
+            font-size: 0.95rem;
+            font-weight: bold;
+            padding: 4px 8px;
+            border-radius: 36px;
+            margin-top: 5px;
+            backdrop-filter: blur(2px);
+            white-space: nowrap;
+        }
+        @media (max-width: 750px) {
+            .alien { width: 85px; }
+            .alien-svg { width: 60px; height: 60px; }
+            .alien-word { font-size: 0.75rem; white-space: normal; }
+            .rocket-svg { width: 140px; height: 140px; }
+        }
+
+        .reset-btn {
+            background: #FFBC5E;
+            border: none;
+            font-family: inherit;
+            font-size: 1.3rem;
+            font-weight: bold;
+            padding: 10px 28px;
+            border-radius: 48px;
+            margin: 10px auto 5px;
+            display: block;
+            cursor: pointer;
+            color: #2c241a;
+            box-shadow: 0 7px 0 #a55517;
+            transition: 0.07s linear;
+        }
+        .reset-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #a55517; }
+
+        .message-area {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: #FDF5CF;
+            border-radius: 60px;
+            padding: 10px;
+            margin: 12px 0;
+            color: #1e2f44;
+            width: 100%;
+        }
+
+        /* ФИНАЛЬНЫЙ БЛОК - ПОЛНОСТЬЮ ЦЕНТРИРОВАН, ВСЕ ЭЛЕМЕНТЫ НАВЕРХУ */
+        .final-station {
+            text-align: center;
+            background: #0f1540dd;
+            border-radius: 80px;
+            padding: 25px 20px 30px;
+            margin: 0 auto;
+            border: 3px solid #FFD966;
+            backdrop-filter: blur(8px);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .station-header-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #FFEC80;
+            text-shadow: 2px 2px 0 #3a2a00;
+            margin-bottom: 10px;
+        }
+        .win-message {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #FFE484;
+            line-height: 1.3;
+            text-shadow: 2px 2px 0 #2c1f00;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+        .station-svg-large {
+            width: 420px;
+            margin: 10px auto;
+        }
+        .hidden {
+            display: none;
+        }
+        .rocket-area.drag-over { background: rgba(255,210,90,0.3); border-radius: 60px; transition:0.05s; }
+        .station-message {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFEAA0;
+            margin-top: 10px;
+            background: #1f2350aa;
+            display: inline-block;
+            padding: 5px 20px;
+            border-radius: 40px;
+        }
+        .victory-message {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #FFD966;
+            background: #1f2350cc;
+            display: inline-block;
+            padding: 12px 35px;
+            border-radius: 60px;
+            margin-bottom: 20px;
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+<div class="star-field" id="starContainer"></div>
+<div class="game-container">
+    <h1>🚀 КОСМИЧЕСКИЕ ПАРЫ: АНТОНИМЫ 🛸</h1>
+    <div style="text-align:center;"><div class="moto">🌟 Антонимы познаём — речь богатую создаём! 🌟</div></div>
+
+    <!-- ФИНАЛЬНАЯ СТАНЦИЯ (появляется только после победы) -->
+    <div id="finalStationPanel" class="final-station hidden">
+        <div class="victory-message">🏆 ПОБЕДА! Ракета улетела к орбитальной станции! 🏆</div>
+        <div class="station-header-title">🌟 СТАНЦИЯ "ЗНАТОКИ АНТОНИМОВ" 🌟</div>
+        <div class="station-svg-large">
+            <svg viewBox="0 0 500 220" width="100%" height="100%">
+                <defs>
+                    <linearGradient id="stationMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#4B6E9E"/>
+                        <stop offset="100%" stop-color="#1F3860"/>
+                    </linearGradient>
+                    <linearGradient id="domeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#C3E8FF"/>
+                        <stop offset="100%" stop-color="#7BB3D9"/>
+                    </linearGradient>
+                </defs>
+                <rect x="50" y="70" width="400" height="100" rx="30" fill="url(#stationMain)" stroke="#FFD966" stroke-width="4"/>
+                <rect x="200" y="30" width="100" height="60" rx="20" fill="#E0B05C" stroke="#CA9622" stroke-width="3"/>
+                <rect x="215" y="45" width="70" height="30" rx="8" fill="#FFE0A3"/>
+                <circle cx="130" cy="110" r="38" fill="url(#domeGrad)" stroke="#FFD966" stroke-width="3"/>
+                <circle cx="370" cy="110" r="38" fill="url(#domeGrad)" stroke="#FFD966" stroke-width="3"/>
+                <circle cx="130" cy="110" r="20" fill="#4B9FDD"/>
+                <circle cx="370" cy="110" r="20" fill="#4B9FDD"/>
+                <rect x="30" y="140" width="40" height="15" rx="5" fill="#7FB0D0" stroke="#FFD966" stroke-width="2"/>
+                <rect x="430" y="140" width="40" height="15" rx="5" fill="#7FB0D0" stroke="#FFD966" stroke-width="2"/>
+                <rect x="15" y="120" width="15" height="40" rx="5" fill="#7FB0D0" stroke="#FFD966" stroke-width="2"/>
+                <rect x="470" y="120" width="15" height="40" rx="5" fill="#7FB0D0" stroke="#FFD966" stroke-width="2"/>
+                <line x1="90" y1="70" x2="70" y2="30" stroke="#F4C542" stroke-width="4"/>
+                <circle cx="68" cy="26" r="8" fill="#FF8C42"/>
+                <line x1="410" y1="70" x2="430" y2="30" stroke="#F4C542" stroke-width="4"/>
+                <circle cx="432" cy="26" r="8" fill="#FF8C42"/>
+                <rect x="230" y="160" width="40" height="20" rx="8" fill="#8FAAE0" stroke="#C0A864" stroke-width="2"/>
+                <circle cx="110" cy="170" r="5" fill="#FF6666">
+                    <animate attributeName="fill" values="#FF6666;#FFB3B3;#FF6666" dur="1s" repeatCount="indefinite"/>
+                </circle>
+                <circle cx="390" cy="170" r="5" fill="#66FF66">
+                    <animate attributeName="fill" values="#66FF66;#AAFFAA;#66FF66" dur="1.2s" repeatCount="indefinite"/>
+                </circle>
+            </svg>
+        </div>
+        <div class="win-message">Поздравляем! Все антонимы на орбите!<br>Вы — настоящие знатоки противоположных слов!<br><strong>Так держать!</strong></div>
+        <div class="station-message">✨ Орбитальная станция «Знатоки антонимов» приняла груз! ✨</div>
+        <button class="reset-btn" id="resetBtnFinal" style="margin-top: 20px;">🔄 ЗАПУСТИТЬ ЗАНОВО 🔄</button>
+    </div>
+
+    <!-- ОСНОВНОЙ ИГРОВОЙ КОНТЕНТ, КОТОРЫЙ СКРЫВАЕТСЯ ПРИ ПОБЕДЕ -->
+    <div id="mainGameContent" class="main-game-content">
+        <div class="rocket-header">
+            <div class="rocket-area" id="rocketArea">
+                <div class="rocket-wrapper" id="rocketWrapper">
+                    <div class="rocket-svg">
+                        <svg viewBox="0 0 140 140" width="100%" height="100%">
+                            <defs><linearGradient id="rockBody" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#F25E5E"/><stop offset="100%" stop-color="#B52222"/></linearGradient></defs>
+                            <path d="M70,15 L95,50 L95,90 L85,108 L85,120 L55,120 L55,108 L45,90 L45,50 Z" fill="url(#rockBody)" stroke="#FFD966" stroke-width="2.5"/>
+                            <path d="M70,10 L85,34 L55,34 Z" fill="#F4C542" stroke="#FFAE42" stroke-width="2"/>
+                            <circle cx="70" cy="62" r="15" fill="#B7E0FF" stroke="#2E4057" stroke-width="2"/>
+                            <circle cx="70" cy="62" r="9" fill="#6DC4FF"/>
+                            <path d="M45,80 L20,100 L45,104 Z" fill="#E69A3E" stroke="#BB631C" stroke-width="2"/>
+                            <path d="M95,80 L120,100 L95,104 Z" fill="#E69A3E" stroke="#BB631C" stroke-width="2"/>
+                            <path d="M55,120 Q62,138 70,132 Q78,138 85,120 Z" fill="#FF8C42"><animate attributeName="d" values="M55,120 Q62,138 70,132 Q78,138 85,120 Z;M53,120 Q63,142 70,135 Q77,142 87,120 Z;M55,120 Q62,138 70,132 Q78,138 85,120 Z" dur="0.35s" repeatCount="indefinite"/></path>
+                            <rect x="42" y="92" width="56" height="18" rx="6" fill="#FFD966" opacity="0.95"/>
+                            <text x="70" y="106" text-anchor="middle" fill="#000000" font-size="14" font-weight="900" font-family="Comic Sans MS">ЗНАНИЯ</text>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div style="text-align:center;"><div class="counter-pair" id="pairCounter">🚀 Пар на орбите: 0 / 12</div></div>
+
+        <div class="aliens-field" id="aliensField">
+            <div class="aliens-container" id="aliensContainer"></div>
+        </div>
+
+        <button class="reset-btn" id="resetGameBtn">🔄 ЗАПУСТИТЬ ЗАНОВО 🔄</button>
+        <div id="gameMessage" class="message-area">✨ Перетащи инопланетян-антонимов в ракету! ✨</div>
+    </div>
+</div>
+
+<script>
+    const antonymPairs = [
+        { pairId: 1, words: ["ГОРЯЧИЙ", "ХОЛОДНЫЙ"] },
+        { pairId: 2, words: ["БОЛЬШОЙ", "МАЛЕНЬКИЙ"] },
+        { pairId: 3, words: ["ВЕСЁЛЫЙ", "ГРУСТНЫЙ"] },
+        { pairId: 4, words: ["БЫСТРЫЙ", "МЕДЛЕННЫЙ"] },
+        { pairId: 5, words: ["ВЫСОКИЙ", "НИЗКИЙ"] },
+        { pairId: 6, words: ["СВЕТЛЫЙ", "ТЁМНЫЙ"] },
+        { pairId: 7, words: ["СИЛЬНЫЙ", "СЛАБЫЙ"] },
+        { pairId: 8, words: ["МЯГКИЙ", "ТВЁРДЫЙ"] },
+        { pairId: 9, words: ["ЧИСТЫЙ", "ГРЯЗНЫЙ"] },
+        { pairId: 10, words: ["ДЛИННЫЙ", "КОРОТКИЙ"] },
+        { pairId: 11, words: ["ГРОМКИЙ", "ТИХИЙ"] },
+        { pairId: 12, words: ["СЛАДКИЙ", "КИСЛЫЙ"] }
+    ];
+
+    let aliensData = [];
+    let nextId = 1;
+    let collectedPairs = new Set();
+    let winAnimationActive = false;
+    let animationTimeout = null;
+    let aliensContainer, messageDiv, pairCounterSpan, rocketWrapper, finalPanel, mainGameContent, aliensFieldDiv;
+
+    function initGame() {
+        aliensData = [];
+        nextId = 1;
+        collectedPairs.clear();
+        for (let pair of antonymPairs) {
+            for (let word of pair.words) {
+                aliensData.push({ id: nextId++, word: word, pairId: pair.pairId, collected: false });
+            }
+        }
+        shuffleArray(aliensData);
+        if (mainGameContent) mainGameContent.classList.remove('hide-content');
+        if (finalPanel) finalPanel.classList.add('hidden');
+        if (aliensFieldDiv) aliensFieldDiv.classList.remove('hide-field');
+        renderAliens();
+        updateCounterAndUI();
+        setMessage("🚀 Перетаскивай инопланетян в ракету! Найди пары-антонимы!");
+        stopStarAnimation();
+        winAnimationActive = false;
+        if (rocketWrapper) rocketWrapper.classList.remove('flyaway');
+    }
+
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+    }
+
+    function updateCounterAndUI() {
+        const totalPairs = antonymPairs.length;
+        const collectedCount = collectedPairs.size;
+        if (pairCounterSpan) pairCounterSpan.innerHTML = `🚀 Пар на орбите: ${collectedCount} / ${totalPairs}`;
+        if (collectedCount === totalPairs && totalPairs > 0 && !winAnimationActive) {
+            triggerWin();
+        }
+    }
+
+    function triggerWin() {
+        if (winAnimationActive) return;
+        winAnimationActive = true;
+        setMessage("🏆 ПОБЕДА! Ракета улетела к орбитальной станции! 🏆");
+        if (rocketWrapper) rocketWrapper.classList.add('flyaway');
+        // Скрываем основной игровой контент и показываем финальную станцию
+        if (mainGameContent) mainGameContent.classList.add('hide-content');
+        if (finalPanel) finalPanel.classList.remove('hidden');
+        startStarAnimation();
+    }
+
+    function startStarAnimation() {
+        const container = document.getElementById('starContainer');
+        if (!container) return;
+        container.innerHTML = '';
+        const starSet = ['✦', '✧', '⭐', '🌟', '✨', '💫', '✶', '✴', '⚝', '❂', '⋆', '●', '◘'];
+        for (let i = 0; i < 450; i++) {
+            const starDiv = document.createElement('div');
+            starDiv.className = 'floating-star';
+            starDiv.textContent = starSet[Math.floor(Math.random() * starSet.length)];
+            starDiv.style.left = Math.random() * 100 + '%';
+            starDiv.style.fontSize = (Math.random() * 10 + 5) + 'px';
+            starDiv.style.animationDuration = (Math.random() * 3 + 2.2) + 's';
+            starDiv.style.animationDelay = (Math.random() * 2) + 's';
+            const hue = Math.random() * 360;
+            starDiv.style.color = `hsl(${hue}, 85%, 65%)`;
+            starDiv.style.textShadow = `0 0 2px hsl(${hue}, 80%, 70%)`;
+            container.appendChild(starDiv);
+        }
+        if (animationTimeout) clearTimeout(animationTimeout);
+        animationTimeout = setTimeout(() => { if (container) container.innerHTML = ''; }, 11000);
+    }
+
+    function stopStarAnimation() {
+        const container = document.getElementById('starContainer');
+        if (container) container.innerHTML = '';
+        if (animationTimeout) clearTimeout(animationTimeout);
+    }
+
+    function setMessage(msg) { if (messageDiv) messageDiv.innerHTML = msg; }
+
+    function validateAndCollect(alienId) {
+        const alien = aliensData.find(a => a.id === alienId);
+        if (!alien || alien.collected) return false;
+        
+        let pendingPairId = null;
+        for (let pair of antonymPairs) {
+            const aliensInPair = aliensData.filter(a => a.pairId === pair.pairId);
+            const collectedCount = aliensInPair.filter(a => a.collected).length;
+            if (collectedCount === 1) {
+                pendingPairId = pair.pairId;
+                break;
+            }
+        }
+        if (pendingPairId !== null) {
+            if (alien.pairId === pendingPairId) {
+                alien.collected = true;
+                const samePairAliens = aliensData.filter(a => a.pairId === alien.pairId);
+                const allCollected = samePairAliens.every(a => a.collected === true);
+                if (allCollected) {
+                    collectedPairs.add(alien.pairId);
+                    setMessage(`🎉 УРА! Пара "${samePairAliens[0].word} — ${samePairAliens[1].word}" — антонимы! Отправляем на станцию!`);
+                } else {
+                    setMessage(`✅ Отлично! "${alien.word}" — верный антоним! Пара собрана!`);
+                }
+                renderAliens();
+                updateCounterAndUI();
+                return true;
+            } else {
+                setMessage(`❌ Неверно! "${alien.word}" не является антонимом к ожидаемому слову. Выбери правильно пару слов!`);
+                const alienEl = document.querySelector(`.alien[data-id='${alienId}']`);
+                if (alienEl) {
+                    alienEl.style.transform = 'translateX(6px)';
+                    setTimeout(() => { if (alienEl) alienEl.style.transform = ''; }, 200);
+                }
+                return false;
+            }
+        } else {
+            alien.collected = true;
+            setMessage(`🔤 Слово "${alien.word}" в ракете! Теперь найди его антоним.`);
+            renderAliens();
+            updateCounterAndUI();
+            return true;
+        }
+    }
+
+    let draggedAlienId = null;
+    function onDragStart(e) {
+        const div = e.target.closest('.alien');
+        if (!div) return;
+        draggedAlienId = parseInt(div.getAttribute('data-id'));
+        e.dataTransfer.setData('text/plain', draggedAlienId);
+        e.dataTransfer.effectAllowed = 'move';
+        div.style.opacity = '0.6';
+    }
+    function onDragEnd(e) {
+        const div = e.target.closest('.alien');
+        if (div) div.style.opacity = '';
+        draggedAlienId = null;
+        const rocketZoneDiv = document.querySelector('.rocket-area');
+        if (rocketZoneDiv) rocketZoneDiv.classList.remove('drag-over');
+    }
+    function setupRocketDrop() {
+        const rocketZone = document.querySelector('.rocket-area');
+        if (!rocketZone) return;
+        rocketZone.addEventListener('dragover', (e) => { e.preventDefault(); rocketZone.classList.add('drag-over'); });
+        rocketZone.addEventListener('dragleave', () => rocketZone.classList.remove('drag-over'));
+        rocketZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            rocketZone.classList.remove('drag-over');
+            let aid = draggedAlienId;
+            if (!aid) { const trans = e.dataTransfer.getData('text/plain'); if (trans) aid = parseInt(trans); }
+            if (aid) validateAndCollect(aid);
+            draggedAlienId = null;
+        });
+    }
+
+    let touchAlien = null, touchOverRocket = false;
+    function onTouchStart(e) { e.preventDefault(); const el = e.target.closest('.alien'); if (!el) return; touchAlien = parseInt(el.getAttribute('data-id')); el.style.opacity = '0.6'; }
+    function onTouchMove(e) { if (!touchAlien) return; e.preventDefault(); const touch = e.touches[0]; const elem = document.elementsFromPoint(touch.clientX, touch.clientY); let isRocket = false; for (let el of elem) if (el.classList && (el.classList.contains('rocket-area') || el.closest('.rocket-area'))) isRocket = true; const rd = document.querySelector('.rocket-area'); if (isRocket && rd) rd.classList.add('drag-over'); else if (rd) rd.classList.remove('drag-over'); touchOverRocket = isRocket; }
+    function onTouchEnd(e) { e.preventDefault(); if (touchAlien && touchOverRocket) validateAndCollect(touchAlien); else if (touchAlien) setMessage("🚀 Перемести инопланетянина прямо к ракете!"); const alienDiv = document.querySelector(`.alien[data-id='${touchAlien}']`); if (alienDiv) alienDiv.style.opacity = ''; const rd = document.querySelector('.rocket-area'); if (rd) rd.classList.remove('drag-over'); touchAlien = null; touchOverRocket = false; }
+
+    function renderAliens() {
+        const active = aliensData.filter(a => !a.collected);
+        let html = '';
+        for (let alien of active) {
+            const hue = (alien.word.length * 23) % 360;
+            html += `<div class="alien" data-id="${alien.id}" draggable="true">
+                        <div class="alien-svg"><svg viewBox="0 0 80 80" width="100%" height="100%"><rect x="18" y="28" width="44" height="38" rx="14" fill="hsl(${hue}, 55%, 60%)" stroke="#AAAAFF" stroke-width="1.8"/><circle cx="40" cy="38" r="12" fill="#B8DCFF" stroke="#0E2F5A" stroke-width="1.5"/><circle cx="34" cy="36" r="2" fill="#050510"/><circle cx="46" cy="36" r="2" fill="#050510"/><path d="M36 45 Q40 48 44 45" stroke="#1F2F44" stroke-width="1.5" fill="none"/><rect x="30" y="55" width="20" height="8" rx="4" fill="#8B9DC3"/><path d="M20 48 L12 54 M60 48 L68 54" stroke="#C0CFE8" stroke-width="2.5"/><path d="M28 26 L22 18 M52 26 L58 18" stroke="#F9E0A0" stroke-width="2"/><circle cx="22" cy="17" r="3" fill="#79D7FF"/><circle cx="58" cy="17" r="3" fill="#79D7FF"/></svg></div>
+                        <div class="alien-word">${alien.word}</div>
+                    </div>`;
+        }
+        aliensContainer.innerHTML = html;
+        attachDragEvents();
+        setupRocketDrop();
+    }
+
+    function attachDragEvents() {
+        const aliens = document.querySelectorAll('.alien');
+        aliens.forEach(el => {
+            el.setAttribute('draggable', 'true');
+            el.removeEventListener('dragstart', onDragStart); el.removeEventListener('dragend', onDragEnd);
+            el.addEventListener('dragstart', onDragStart); el.addEventListener('dragend', onDragEnd);
+            el.removeEventListener('touchstart', onTouchStart); el.removeEventListener('touchmove', onTouchMove); el.removeEventListener('touchend', onTouchEnd);
+            el.addEventListener('touchstart', onTouchStart, {passive:false}); el.addEventListener('touchmove', onTouchMove, {passive:false}); el.addEventListener('touchend', onTouchEnd);
+        });
+    }
+
+    function resetGame() {
+        stopStarAnimation();
+        winAnimationActive = false;
+        if (rocketWrapper) rocketWrapper.classList.remove('flyaway');
+        if (mainGameContent) mainGameContent.classList.remove('hide-content');
+        if (finalPanel) finalPanel.classList.add('hidden');
+        initGame();
+    }
+
+    window.onload = () => {
+        aliensContainer = document.getElementById('aliensContainer');
+        messageDiv = document.getElementById('gameMessage');
+        pairCounterSpan = document.getElementById('pairCounter');
+        rocketWrapper = document.getElementById('rocketWrapper');
+        finalPanel = document.getElementById('finalStationPanel');
+        mainGameContent = document.getElementById('mainGameContent');
+        aliensFieldDiv = document.getElementById('aliensField');
+        
+        // Кнопки сброса
+        const resetBtn = document.getElementById('resetGameBtn');
+        const resetBtnFinal = document.getElementById('resetBtnFinal');
+        
+        initGame();
+        
+        if (resetBtn) resetBtn.addEventListener('click', resetGame);
+        if (resetBtnFinal) resetBtnFinal.addEventListener('click', resetGame);
+    };
+</script>
+</body>
+</html>
